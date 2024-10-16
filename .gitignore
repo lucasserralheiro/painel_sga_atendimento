@@ -51,6 +51,7 @@ _site/
 *.swp
 logs/
 #build/
+.electron-vue/
 
 # Sublime editor
 # ==============
