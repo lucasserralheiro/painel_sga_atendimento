@@ -1,7 +1,21 @@
-version: '3'
 services:
-  panel-app:
-    restart: always
-    build: .
+  panel-app-dev:
+    build:
+      context: .
+      target: development
     ports:
       - "8080:80"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    restart: always
+
+  panel-app-prod:
+    build:
+      context: .
+      target: production
+    ports:
+      - "80:80"
+    restart: always
