@@ -86,6 +86,28 @@ class Client {
     }
     return this.request(`unidades/${id}/painel`, config)
   }
+
+  getLayoutData (token, unityId) {
+    const config = {
+      headers: {
+        Authorization: 'Bearer ' + token
+      }
+    }
+    return this.request(`unidades/${unityId}/painel-layout`, config)
+  }
+  
+  saveLayout (token, unityId, layoutId) {
+    const config = {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + token
+      },
+      data: {
+        layout_id: layoutId
+      }
+    }
+    return this.request(`unidades/${unityId}/painel-layout`, config)
+  }
 }
 
 export { Client }

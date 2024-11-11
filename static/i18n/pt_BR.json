@@ -46,5 +46,9 @@
   "settings.label.retries": "Tentativas antes de exibir erro de rede",
   "settings.btn.save": "Salvar",
   "settings.services.empty": "Nenhum serviço",
-  "date_format": "DD [de] MMMM [de] YYYY"
+  "date_format": "DD [de] MMMM [de] YYYY",
+  "menu.layout": "Layout",
+  "settings.layout.title": "Layouts Disponíveis",
+  "settings.layout.error.media": "Este layout requer mídia (imagem/vídeo) que não está cadastrada para esta unidade",
+  "settings.layout.description": "Selecione o layout desejado para o painel"
 }

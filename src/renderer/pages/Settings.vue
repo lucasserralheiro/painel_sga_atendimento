@@ -39,6 +39,11 @@
                 {{ 'menu.sound'|trans }}
               </a>
             </li>
+            <li>
+              <a @click="showTab('layout')" :class="{ 'is-active': (tab==='layout') }">
+                {{ 'menu.layout'|trans }}
+              </a>
+            </li>
           </ul>
         </aside>
       </div>
