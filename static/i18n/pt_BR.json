@@ -6,6 +6,7 @@
   "menu.server": "Servidor",
   "menu.services": "Serviços",
   "menu.sound": "Som",
+  "menu.layout": "Layout",
   "history.title": "Histórico",
   "history.empty": "Vazio",
   "settings.title": "Configurações",
@@ -46,5 +47,17 @@
   "settings.label.retries": "Tentativas antes de exibir erro de rede",
   "settings.btn.save": "Salvar",
   "settings.services.empty": "Nenhum serviço",
-  "date_format": "DD [de] MMMM [de] YYYY"
+  "date_format": "DD [de] MMMM [de] YYYY",
+  "settings.layout.title": "Layout do Painel",
+  "settings.layout.description": "Selecione o layout desejado para o painel",
+  "settings.layout.text": "Texto",
+  "settings.layout.description_field": "Descrição",
+  "settings.layout.video_url": "URL do Vídeo",
+  "settings.layout.footer": "Rodapé",
+  "settings.layout.image": "Imagem",
+  "settings.layout.error.unavailable": "Este layout requer mídias que não estão disponíveis",
+  "settings.layout.unavailable": "Mídia necessária não disponível",
+  "settings.layout.current_image": "Imagem Atual",
+  "settings.layout.select_image": "Selecionar Nova Imagem",
+  "settings.layout.error.media": "Este layout requer mídia (imagem/vídeo) que não está cadastrada para esta unidade"
 }

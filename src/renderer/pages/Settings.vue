@@ -39,6 +39,11 @@
                 {{ 'menu.sound'|trans }}
               </a>
             </li>
+            <li>
+              <a @click="showTab('layout')" :class="{ 'is-active': (tab==='layout') }">
+                {{ 'menu.layout'|trans }}
+              </a>
+            </li>
           </ul>
         </aside>
       </div>
@@ -505,6 +510,51 @@
             </div>
           </div>
         </form>
+
+        <form @submit.prevent="save" v-if="tab==='layout'">
+          <div class="field">
+            <h3 class="title">{{ 'settings.layout.title'|trans }}</h3>
+            <p class="subtitle">{{ 'settings.layout.description'|trans }}</p>
+          </div>
+
+          <div v-if="error" class="notification is-danger">
+            {{ error|trans }}
+          </div>
+
+          <div class="columns is-multiline">
+            <div class="column is-6" v-for="layout in availableLayouts" :key="layout.id">
+              <div 
+                class="box" 
+                :class="{
+                  'is-selected': selectedLayoutId === layout.id,
+                  'is-disabled': !canSelectLayout(layout)
+                }"
+                @click="selectLayout(layout)"
+              >
+                <figure class="image is-4by3 mb-4">
+                  <img :src="layout.image" :alt="layout.name">
+                </figure>
+                <h4 class="title is-5 has-text-centered">{{ layout.name }}</h4>
+                <p v-if="!canSelectLayout(layout)" class="has-text-danger has-text-centered">
+                  {{ 'settings.layout.error.media'|trans }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <hr>
+
+          <div class="field is-grouped is-grouped-right">
+            <div class="control">
+              <button type="submit" class="button is-primary is-large">
+                {{ 'settings.btn.save'|trans }} &nbsp;
+                <span class="icon is-small">
+                  <i class="fa fa-save"></i>
+                </span>
+              </button>
+            </div>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -518,6 +568,7 @@
   function load (ctx, isInit) {
     ctx.config = JSON.parse(JSON.stringify(ctx.$store.state.config))
     // defaults
+    ctx.config.layout = ctx.config.layout || null
     ctx.config.locale = ctx.config.locale || 'en'
     ctx.config.retries = ctx.config.retries || 5
     ctx.config.theme = ctx.config.theme || ctx.themes[0].id
@@ -587,10 +638,18 @@
         initialUsername: null,
         initialPassword: null,
         fetchUnities: !this.unities,
-        fetchServices: !this.services
+        fetchServices: !this.services,
+        hasImage: false,
+        hasVideo: false,
+        selectedLayoutId: null,
+        fetchLayouts: !this.layouts,
+        error: ''
       }
     },
     computed: {
+      availableLayouts () {
+        return this.$store.state.settings.availableLayouts
+      },
       unities () {
         return this.$store.state.settings.unities
       },
@@ -613,11 +672,60 @@
           this.initialUsername !== this.config.initialUsername ||
           this.initialPassword !== this.config.initialPassword
         )
+      },
+      painelConfig () {
+        return this.$store.state.settings.painelConfig
+      },
+      selectedLayout () {
+        return this.$store.getters.getLayout(this.selectedLayoutId)
       }
     },
     methods: {
+      canSelectLayout (layout) {
+        if (layout.requiresImage && !this.hasImage) return false
+        if (layout.requiresVideo && !this.hasVideo) return false
+        return true
+      },
+
+      selectLayout (layout) {
+        if (!this.canSelectLayout(layout)) {
+          this.error = 'settings.layout.error.media'
+          return
+        }
+
+        this.error = ''
+        this.selectedLayoutId = layout.id
+        this.config.layout = layout.id
+      },
+      loadLayoutData () {
+        if (!this.config.unity) {
+          this.error = 'Selecione uma unidade'
+          return
+        }
+
+        this.$store.dispatch('fetchLayouts')
+          .then(data => {
+            if (data.currentLayout) {
+              this.selectedLayoutId = data.currentLayout
+              this.config.layout = data.currentLayout
+            }
+  
+            // Atualizar status das mídias
+            if (data.unidadeInfo) {
+              this.hasImage = data.unidadeInfo.hasImage
+              this.hasVideo = data.unidadeInfo.hasVideo
+            }
+          })
+          .catch(error => {
+            console.error('Erro ao carregar layouts:', error)
+            this.error = error
+          })
+      },
       showTab (tab) {
         this.tab = tab
+        if (tab === 'layout') {
+          this.loadLayoutData()
+        }
       },
       changeTheme () {
         this.config.themeOptions = {}
@@ -646,28 +754,55 @@
         this.$store.dispatch('fetchServices', this.config.unity)
       },
       save () {
-        this.$store.dispatch('saveConfig', this.config)
+        if (this.tab === 'layout') {
+          if (!this.config.layout) {
+            this.$swal('Atenção', 'Selecione um layout', 'warning')
+            return
+          }
 
-        const token = (
-          !this.$store.getters.isAuthenticated ||
-          this.$store.getters.isExpired ||
-          this.isCredentialChanged
-        )
+          if (!this.config.unity) {
+            this.$swal('Atenção', 'Selecione uma unidade', 'warning')
+            return
+          }
 
-        let promise
+          const layoutData = {
+            selectedLayout: this.config.layout,
+            unidadeId: this.config.unity
+          }
 
-        if (token) {
-          promise = this.$store.dispatch('token')
+          return this.$store.dispatch('updatePainelLayout', layoutData)
+            .then(() => {
+              this.$swal('Sucesso', 'Layout atualizado com sucesso', 'success')
+              this.loadLayoutData()
+            })
+            .catch(error => {
+              console.error('Erro ao salvar layout:', error)
+              this.$swal('Erro', error, 'error')
+            })
         } else {
-          promise = Promise.resolve()
-        }
+          this.$store.dispatch('saveConfig', this.config)
 
-        promise.then(() => {
-          this.$swal('Success', 'Configuration Ok', 'success')
-          load(this, false)
-        }, error => {
-          this.$swal('Oops!', error, 'error')
-        })
+          const token = (
+            !this.$store.getters.isAuthenticated ||
+        this.$store.getters.isExpired ||
+        this.isCredentialChanged
+          )
+
+          let promise
+
+          if (token) {
+            promise = this.$store.dispatch('token')
+          } else {
+            promise = Promise.resolve()
+          }
+
+          promise.then(() => {
+            this.$swal('Success', 'Configuration Ok', 'success')
+            load(this, false)
+          }, error => {
+            this.$swal('Oops!', error, 'error')
+          })
+        }
       },
       testAlert () {
         if (this.config.alert) {
@@ -692,15 +827,42 @@
     },
     beforeMount () {
       load(this, true)
+    },
+    watch: {
+      'config.unity': {
+        handler (newVal) {
+          if (newVal && this.tab === 'layout') {
+            this.loadLayoutData()
+          }
+        }
+      }
     }
   }
 </script>
 
 <style lang="sass">
-  aside
-    img
-      width: 100%
-      max-height: 60px
-  .columns .column
-    padding: 2rem
+aside
+  img
+    width: 100%
+    max-height: 60px
+
+.columns .column
+  padding: 2rem
+
+.box.is-selected
+  border: 2px solid #4FC08D
+
+  .box.is-selected
+  border: 2px solid #4FC08D
+
+.box.is-disabled
+  opacity: 0.7
+  cursor: not-allowed
+
+.box
+  transition: all 0.2s ease
+  cursor: pointer
+  &:hover:not(.is-disabled)
+    transform: translateY(-2px)
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1)
 </style>
