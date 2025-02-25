@@ -706,8 +706,10 @@
         this.$store.dispatch('fetchLayouts')
           .then(data => {
             if (data.currentLayout) {
-              this.selectedLayoutId = data.currentLayout
+              this.selectedLayoutId = Number(data.currentLayout)
               this.config.layout = data.currentLayout
+              console.log('ID selecionado:', this.selectedLayoutId)
+              console.log('Layouts disponíveis:', this.availableLayouts.map(l => l.id))
             }
   
             // Atualizar status das mídias
@@ -722,10 +724,10 @@
           })
       },
       showTab (tab) {
-        this.tab = tab
         if (tab === 'layout') {
           this.loadLayoutData()
         }
+        this.tab = tab
       },
       changeTheme () {
         this.config.themeOptions = {}
