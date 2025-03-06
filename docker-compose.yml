@@ -1,21 +1,15 @@
+version: '3'
 services:
-  panel-app-dev:
-    build:
-      context: .
-      target: development
+  frontend:
+    build: .
     ports:
       - "8080:80"
-    volumes:
-      - .:/app
-      - /app/node_modules
-    environment:
-      - NODE_ENV=development
-    restart: always
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Adicionando mais opções para melhorar a comunicação
+    networks:
+      - app-network
 
-  panel-app-prod:
-    build:
-      context: .
-      target: production
-    ports:
-      - "80:80"
-    restart: always
+networks:
+  app-network:
+    driver: bridge
