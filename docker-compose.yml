@@ -1,0 +1,15 @@
+version: '3'
+services:
+  frontend:
+    build: .
+    ports:
+      - "8080:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Adicionando mais opções para melhorar a comunicação
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
